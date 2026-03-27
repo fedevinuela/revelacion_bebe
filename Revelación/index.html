@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Revelación Bebé</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+  body {
+    text-align: center;
+    background-color: #f2f2f2;
+    transition: background-color 1s ease;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  #intro p {
+    font-size: 22px;
+  }
+
+  #final {
+    animation: aparecer 1.5s ease;
+  }
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+</style>
+
+</head>
+
+<body class="container py-4">
+
+<!-- PANTALLA INICIAL -->
+
+<div id="inicio">
+
+  <h2 class="mb-4">Juego de Revelación 👶</h2>
+
+  <button class="btn btn-lg btn-primary" onclick="iniciarTodo()">
+    CONOCER AL NUEVO INTEGRANTE
+  </button>
+
+</div>
+
+<!-- INTRO -->
+
+<div id="intro" class="hidden">
+
+  <h2>Hola familia</h2>
+
+  <p id="linea1" class="hidden">Hoy Mamá y Papá me vieron un poquito más de cerca…</p>
+  <p id="linea2" class="hidden">y ya saben mi secreto 🤫</p>
+  <p id="linea3" class="hidden">Se les ocurrió hacer un jueguito para que lo descubran conmigo…</p>
+  <p id="linea4" class="hidden">Les voy a hacer algunas preguntitas 🧠</p>
+  <p id="linea5" class="hidden">y con cada respuesta correcta van a desbloquear palabras clave 🔑</p>
+  <p id="linea6" class="hidden">Después van a tener que ordenarlas para revelar el misterio…</p>
+  <p id="linea7" class="hidden">Mucha suerte… y a jugar conmigo 👶</p>
+
+<button id="btnComenzar" class="btn btn-primary mt-3 hidden" onclick="comenzar()">Comenzar</button>
+
+</div>
+
+<!-- JUEGO -->
+
+<div id="juego" class="hidden">
+
+  <h4 id="pregunta"></h4>
+
+  <input id="respuesta" class="form-control w-50 mx-auto mt-3" placeholder="Escribí tu respuesta">
+
+<button class="btn btn-success mt-3" onclick="validar()">Responder</button>
+
+  <p id="mensaje" class="mt-2"></p>
+
+</div>
+
+<!-- CODIGO -->
+
+<div id="codigo" class="hidden">
+
+  <h3 class="mb-3">FRASE CON LAS CLAVES</h3>
+  <p>Ingrese las palabras en el orden correcto</p>
+
+  <div class="row justify-content-center">
+    <div class="col-4 col-md-2"><input id="c1" class="form-control mb-2"></div>
+    <div class="col-4 col-md-2"><input id="c2" class="form-control mb-2"></div>
+    <div class="col-4 col-md-2"><input id="c3" class="form-control mb-2"></div>
+    <div class="col-4 col-md-2"><input id="c4" class="form-control mb-2"></div>
+    <div class="col-4 col-md-2"><input id="c5" class="form-control mb-2"></div>
+    <div class="col-4 col-md-2"><input id="c6" class="form-control mb-2"></div>
+  </div>
+
+<button class="btn btn-dark mt-3" onclick="verificarCodigo()">Descubrir</button>
+
+</div>
+
+<!-- FINAL -->
+
+<div id="final" class="hidden">
+
+  <h1>💙 FIN DEL MISTERIO.. ME PRESENTO 💙</h1>
+
+<video id="videoFinal" width="490" controls autoplay playsinline>
+  <source src="video_revelacion.mp4" type="video/mp4">
+</video>
+
+  <h2 class="mt-3">Hola familia… soy Francisco 💙</h2>
+
+</div>
+
+<!-- SONIDO FINAL -->
+
+<audio id="sonidoFinal">
+  <source src="sonido.mp3" type="audio/mpeg">
+</audio>
+
+<!-- MUSICA DE FONDO -->
+
+<audio id="musicaFondo" loop>
+  <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+// 👉 INICIO TOTAL
+function iniciarTodo() {
+
+  document.getElementById("inicio").classList.add("hidden");
+  document.getElementById("intro").classList.remove("hidden");
+
+  // 🎵 ARRANCA MUSICA
+  let musica = document.getElementById("musicaFondo");
+  musica.volume = 0.1;
+  musica.play();
+
+  // INTRO ANIMADA
+  const lineas = ["linea1","linea2","linea3","linea4","linea5","linea6","linea7"];
+
+  lineas.forEach((id, index) => {
+    setTimeout(() => {
+      document.getElementById(id).classList.remove("hidden");
+    }, index * 2000);
+  });
+
+  setTimeout(() => {
+    document.getElementById("btnComenzar").classList.remove("hidden");
+  }, lineas.length * 2000);
+}
+
+// JUEGO
+let paso = 0;
+
+const preguntas = [
+  "¿Cuantas semanas de vida tengo?",
+  "¿A dónde fue el primer viaje?",
+  "¿Hincha de qué club soy?",
+  "¿Qué es lo que más extraña hacer mi madre?",
+  "¿Qué ya no podrá hacer mi padre?",
+  "¿Cómo me voy a llamar?"
+];
+
+const respuestas = [
+  "16",
+  "tandil",
+  "boca",
+  "escabiar",
+  "jugar al futbol",
+  "fran"
+];
+
+const palabras = [
+  "FAMILIA",
+  "QUE",
+  "TOCO",
+  "ME",
+  "LOS",
+  "AMO"
+];
+
+function comenzar() {
+  document.getElementById("intro").classList.add("hidden");
+  document.getElementById("juego").classList.remove("hidden");
+  document.getElementById("pregunta").innerText = preguntas[paso];
+
+  // sube volumen
+  let musica = document.getElementById("musicaFondo");
+  setTimeout(() => { musica.volume = 0.2; }, 2000);
+  setTimeout(() => { musica.volume = 0.3; }, 4000);
+}
+
+function normalizar(texto) {
+  return texto.toLowerCase()
+    .replace(/á/g,"a")
+    .replace(/é/g,"e")
+    .replace(/í/g,"i")
+    .replace(/ó/g,"o")
+    .replace(/ú/g,"u");
+}
+
+function validar() {
+  let input = normalizar(document.getElementById("respuesta").value.trim());
+  let correcta = normalizar(respuestas[paso]);
+
+  if (input === correcta) {
+
+    document.getElementById("mensaje").innerHTML = "✔ Palabra clave: " + palabras[paso];
+
+    paso++;
+
+    if (paso < preguntas.length) {
+      setTimeout(() => {
+        document.getElementById("pregunta").innerText = preguntas[paso];
+        document.getElementById("respuesta").value = "";
+        document.getElementById("mensaje").innerHTML = "";
+      }, 1500);
+    } else {
+      setTimeout(() => {
+        document.getElementById("juego").classList.add("hidden");
+        document.getElementById("codigo").classList.remove("hidden");
+      }, 1500);
+    }
+
+  } else {
+    document.getElementById("mensaje").innerHTML = "❌ Incorrecto, intenten de nuevo";
+  }
+}
+
+function verificarCodigo() {
+  let c1 = document.getElementById("c1").value.toUpperCase();
+  let c2 = document.getElementById("c2").value.toUpperCase();
+  let c3 = document.getElementById("c3").value.toUpperCase();
+  let c4 = document.getElementById("c4").value.toUpperCase();
+  let c5 = document.getElementById("c5").value.toUpperCase();
+  let c6 = document.getElementById("c6").value.toUpperCase();
+
+  if (c1 === "QUE" && c2 === "FAMILIA" && c3 === "ME" && c4 === "TOCO" && c5 === "LOS" && c6 === "AMO") {
+
+    document.getElementById("codigo").classList.add("hidden");
+    document.getElementById("final").classList.remove("hidden");
+	
+// ▶️ FORZAR PLAY DEL VIDEO
+let video = document.getElementById("videoFinal");
+video.play().catch(() => {
+  console.log("Autoplay bloqueado por el navegador");
+});
+
+    document.body.style.backgroundColor = "#cce5ff";
+
+    // ⏹️ DETENER MUSICA
+    let musica = document.getElementById("musicaFondo");
+    musica.pause();
+    musica.currentTime = 0;
+
+    // 🔊 SONIDO FINAL
+    document.getElementById("sonidoFinal").play();
+
+  } else {
+    alert("Código incorrecto 😅");
+  }
+}
+
+</script>
+
+</body>
+</html>
